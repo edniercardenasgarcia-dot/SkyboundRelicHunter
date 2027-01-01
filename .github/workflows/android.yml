@@ -61,3 +61,8 @@ jobs:
         with:
           name: SkyboundRelicHunter-APK
           path: build/SkyboundRelicHunter.apk
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-dev
+          files: build/SkyboundRelicHunter.apk
