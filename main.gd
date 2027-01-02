@@ -35,8 +35,8 @@ var sacudida = 0.0
 
 func _ready():
 	crear_entorno_epico()
-	crear_navio_estilizado()
-	generar_archipielago()
+	crear_navio_3d()
+	generar_archipielago_3d()
 	crear_interfaz_gamer()
 
 func crear_entorno_epico():
@@ -45,28 +45,28 @@ func crear_entorno_epico():
 	e.background_mode = Environment.BG_SKY
 	var sky = Sky.new()
 	var mat_sky = ProceduralSkyMaterial.new()
-	mat_sky.sky_top_color = Color(0.14, 0.22, 0.52)
-	mat_sky.sky_horizon_color = Color(0.95, 0.62, 0.38)
-	mat_sky.ground_horizon_color = Color(0.95, 0.62, 0.38)
-	mat_sky.ground_bottom_color = Color(0.32, 0.25, 0.48)
+	mat_sky.sky_top_color = Color(0.12, 0.25, 0.58)
+	mat_sky.sky_horizon_color = Color(0.96, 0.64, 0.4)
+	mat_sky.ground_horizon_color = Color(0.96, 0.64, 0.4)
+	mat_sky.ground_bottom_color = Color(0.28, 0.35, 0.62)
 	mat_sky.sun_angle_max = 35.0
 	sky.sky_material = mat_sky
 	e.sky = sky
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.92, 0.68, 0.52)
-	e.fog_density = 0.0055
+	e.fog_light_color = Color(0.92, 0.72, 0.55)
+	e.fog_density = 0.0045
 	e.glow_enabled = true
-	e.glow_intensity = 1.4
+	e.glow_intensity = 1.3
 	env.environment = e
 	add_child(env)
 	var sol = DirectionalLight3D.new()
-	sol.rotation_degrees = Vector3(-28, 42, 0)
-	sol.light_color = Color(1.0, 0.88, 0.72)
-	sol.light_energy = 1.6
+	sol.rotation_degrees = Vector3(-32, 40, 0)
+	sol.light_color = Color(1.0, 0.9, 0.76)
+	sol.light_energy = 1.65
 	sol.shadow_enabled = true
 	add_child(sol)
-	cam.position = Vector3(0, 4.4, 10.5)
-	cam.rotation_degrees = Vector3(-12, 0, 0)
+	cam.position = Vector3(0, 5.2, 11.5)
+	cam.rotation_degrees = Vector3(-14, 0, 0)
 	barco.add_child(cam)
 func crear_mat(col, brillo, metal):
 	var m = StandardMaterial3D.new()
@@ -79,89 +79,51 @@ func crear_mat(col, brillo, metal):
 		m.emission_energy_multiplier = 2.2
 	return m
 
-func crear_navio_estilizado():
+func cargar_glb(ruta, escala, rot_y):
+	if ResourceLoader.exists(ruta):
+		var esc = load(ruta)
+		if esc != null:
+			var inst = esc.instantiate()
+			inst.scale = Vector3.ONE * escala
+			inst.rotation_degrees.y = rot_y
+			return inst
+	return null
+
+func crear_navio_3d():
 	barco.add_child(cuerpo_barco)
-	var casco = MeshInstance3D.new()
-	var cm = CapsuleMesh.new()
-	cm.radius = 1.15
-	cm.height = 5.8
-	cm.radial_segments = 10
-	casco.mesh = cm
-	casco.rotation_degrees = Vector3(90, 0, 0)
-	casco.scale = Vector3(1.1, 1.0, 0.65)
-	casco.material_override = crear_mat(Color(0.42, 0.2, 0.1), false, false)
-	cuerpo_barco.add_child(casco)
-
-	var borde_oro = MeshInstance3D.new()
-	var bm = TorusMesh.new()
-	bm.inner_radius = 1.05
-	bm.outer_radius = 1.22
-	bm.rings = 10
-	borde_oro.mesh = bm
-	borde_oro.rotation_degrees = Vector3(90, 0, 0)
-	borde_oro.scale = Vector3(1.1, 2.3, 0.4)
-	borde_oro.position = Vector3(0, 0.25, 0)
-	borde_oro.material_override = crear_mat(Color(0.95, 0.75, 0.2), false, true)
-	cuerpo_barco.add_child(borde_oro)
-
-	var cabina = MeshInstance3D.new()
-	var cab_m = BoxMesh.new()
-	cab_m.size = Vector3(1.5, 0.85, 1.6)
-	cabina.mesh = cab_m
-	cabina.position = Vector3(0, 0.65, 1.4)
-	cabina.material_override = crear_mat(Color(0.55, 0.28, 0.14), false, false)
-	cuerpo_barco.add_child(cabina)
+	var modelo_barco = cargar_glb("res://modelos/barco.glb", 1.35, 180.0)
+	if modelo_barco != null:
+		cuerpo_barco.add_child(modelo_barco)
+	else:
+		var fallback = MeshInstance3D.new()
+		var cm = CapsuleMesh.new()
+		cm.radius = 1.1
+		cm.height = 5.2
+		fallback.mesh = cm
+		fallback.rotation_degrees = Vector3(90, 0, 0)
+		cuerpo_barco.add_child(fallback)
 
 	for lado in [-1.0, 1.0]:
 		var ala = MeshInstance3D.new()
 		var am = BoxMesh.new()
-		am.size = Vector3(3.6, 0.08, 1.3)
+		am.size = Vector3(3.4, 0.08, 1.2)
 		ala.mesh = am
-		ala.rotation_degrees = Vector3(0, lado * -18.0, lado * 10.0)
-		ala.position = Vector3(lado * 2.2, 0.35, 0.2)
+		ala.rotation_degrees = Vector3(0, lado * -16.0, lado * 8.0)
+		ala.position = Vector3(lado * 2.2, 0.8, 0.2)
 		ala.material_override = crear_mat(Color(0.96, 0.92, 0.82), false, false)
 		cuerpo_barco.add_child(ala)
-
-	var mastil = MeshInstance3D.new()
-	var mm = CylinderMesh.new()
-	mm.top_radius = 0.07
-	mm.bottom_radius = 0.12
-	mm.height = 3.5
-	mastil.mesh = mm
-	mastil.position = Vector3(0, 1.9, -0.3)
-	mastil.material_override = crear_mat(Color(0.28, 0.15, 0.07), false, false)
-	cuerpo_barco.add_child(mastil)
-
-	var vela = MeshInstance3D.new()
-	var vm = BoxMesh.new()
-	vm.size = Vector3(2.8, 2.1, 0.08)
-	vela.mesh = vm
-	vela.position = Vector3(0, 2.2, -0.35)
-	vela.material_override = crear_mat(Color(0.88, 0.18, 0.22), false, false)
-	cuerpo_barco.add_child(vela)
-
-	var canon = MeshInstance3D.new()
-	var can_m = CylinderMesh.new()
-	can_m.top_radius = 0.16
-	can_m.bottom_radius = 0.24
-	can_m.height = 1.6
-	canon.mesh = can_m
-	canon.rotation_degrees = Vector3(90, 0, 0)
-	canon.position = Vector3(0, 0.4, -2.9)
-	canon.material_override = crear_mat(Color(0.25, 0.28, 0.34), false, true)
-	cuerpo_barco.add_child(canon)
 
 	propulsor_izq = MeshInstance3D.new()
 	var pr = SphereMesh.new()
 	pr.radius = 0.32
 	pr.radial_segments = 8
 	propulsor_izq.mesh = pr
-	propulsor_izq.position = Vector3(-0.65, 0.35, 2.7)
+	propulsor_izq.position = Vector3(-0.7, 0.7, 2.8)
 	propulsor_izq.material_override = crear_mat(Color(0.15, 0.95, 1.0), true, false)
 	cuerpo_barco.add_child(propulsor_izq)
 
 	propulsor_der = propulsor_izq.duplicate()
-	propulsor_der.position = Vector3(0.65, 0.35, 2.7)
+	propulsor_der.position = Vector3(0.7, 0.7, 2.8)
 	cuerpo_barco.add_child(propulsor_der)
 	add_child(barco)
 func crear_boton(texto, pos, tam, col):
@@ -185,17 +147,17 @@ func crear_interfaz_gamer():
 	label_jefe.modulate = Color(1, 0.3, 0.3)
 	ui.add_child(label_jefe)
 
-	var b1 = crear_boton("IZQ", Vector2(35, 485), Vector2(125, 95), Color(0.8, 0.9, 1.0, 0.72))
+	var b1 = crear_boton("IZQ", Vector2(35, 485), Vector2(125, 95), Color(0.8, 0.9, 1.0, 0.75))
 	b1.button_down.connect(func(): mov_izq = true)
 	b1.button_up.connect(func(): mov_izq = false)
 	ui.add_child(b1)
 
-	var b2 = crear_boton("DER", Vector2(180, 485), Vector2(125, 95), Color(0.8, 0.9, 1.0, 0.72))
+	var b2 = crear_boton("DER", Vector2(180, 485), Vector2(125, 95), Color(0.8, 0.9, 1.0, 0.75))
 	b2.button_down.connect(func(): mov_der = true)
 	b2.button_up.connect(func(): mov_der = false)
 	ui.add_child(b2)
 
-	var b3 = crear_boton("TURBO", Vector2(770, 485), Vector2(150, 95), Color(0.4, 0.95, 1.0, 0.78))
+	var b3 = crear_boton("TURBO", Vector2(770, 485), Vector2(150, 95), Color(0.4, 0.95, 1.0, 0.8))
 	b3.button_down.connect(func(): mov_adelante = true)
 	b3.button_up.connect(func(): mov_adelante = false)
 	ui.add_child(b3)
@@ -238,7 +200,7 @@ func elegir_mejora(tipo):
 	panel_cartas.visible = false
 	pausado = false
 
-func generar_archipielago():
+func generar_archipielago_3d():
 	puerto = MeshInstance3D.new()
 	var tm = TorusMesh.new()
 	tm.inner_radius = 4.6
@@ -250,8 +212,7 @@ func generar_archipielago():
 	puerto.material_override = crear_mat(Color(0.2, 1.0, 0.6), true, false)
 	add_child(puerto)
 
-	var escena_isla = load("res://modelos/isla.glb") if ResourceLoader.exists("res://modelos/isla.glb") else null
-	var biomas = [Color(0.22, 0.72, 0.34), Color(0.88, 0.52, 0.24), Color(0.55, 0.34, 0.88)]
+	var biomas = [Color(0.22, 0.68, 0.32), Color(0.85, 0.52, 0.24), Color(0.52, 0.34, 0.85)]
 
 	for i in range(12):
 		var isla = Node3D.new()
@@ -261,9 +222,9 @@ func generar_archipielago():
 		cono.top_radius = radio
 		cono.bottom_radius = 0.9
 		cono.height = 10.0
-		cono.radial_segments = 8
+		cono.radial_segments = 9
 		roca.mesh = cono
-		roca.material_override = crear_mat(Color(0.36, 0.28, 0.24), false, false)
+		roca.material_override = crear_mat(Color(0.38, 0.3, 0.25), false, false)
 		isla.add_child(roca)
 
 		var capa = MeshInstance3D.new()
@@ -271,17 +232,17 @@ func generar_archipielago():
 		cm.top_radius = radio + 0.5
 		cm.bottom_radius = radio
 		cm.height = 1.0
-		cm.radial_segments = 8
+		cm.radial_segments = 9
 		capa.mesh = cm
 		capa.position = Vector3(0, 5.0, 0)
 		capa.material_override = crear_mat(biomas[i % 3], false, false)
 		isla.add_child(capa)
 
-		if escena_isla != null:
-			var modelo = escena_isla.instantiate()
-			modelo.scale = Vector3.ONE * 4.5
-			modelo.position = Vector3(0, 5.5, 0)
-			isla.add_child(modelo)
+		for a in range(4):
+			var arb = cargar_glb("res://modelos/arbol.glb", 2.8, randf_range(0, 360))
+			if arb != null:
+				arb.position = Vector3(cos(a * 1.57) * (radio * 0.55), 5.4, sin(a * 1.57) * (radio * 0.55))
+				isla.add_child(arb)
 
 		isla.position = Vector3(randf_range(-42, 42), -5.8, -28 - i * 32)
 		isla.set_meta("base_y", isla.position.y)
@@ -289,21 +250,32 @@ func generar_archipielago():
 		add_child(isla)
 		islas.append(isla)
 
-		var cristal = MeshInstance3D.new()
+		var cristal = Node3D.new()
+		var cofre = cargar_glb("res://modelos/cofre.glb", 2.2, 0.0)
+		if cofre != null:
+			cristal.add_child(cofre)
+		var gema = MeshInstance3D.new()
 		var crm = PrismMesh.new()
-		crm.size = Vector3(1.8, 3.0, 1.8)
-		cristal.mesh = crm
-		cristal.material_override = crear_mat(Color(0.15, 0.95, 1.0), true, false)
-		cristal.position = isla.position + Vector3(0, 7.6, 0)
+		crm.size = Vector3(1.5, 2.5, 1.5)
+		gema.mesh = crm
+		gema.position = Vector3(0, 2.2, 0)
+		gema.material_override = crear_mat(Color(0.15, 0.95, 1.0), true, false)
+		cristal.add_child(gema)
+		cristal.position = isla.position + Vector3(0, 6.0, 0)
 		add_child(cristal)
 		lista_cristales.append(cristal)
 
-		var arpia = MeshInstance3D.new()
-		var am = PrismMesh.new()
-		am.size = Vector3(3.4, 2.2, 0.8)
-		arpia.mesh = am
-		arpia.rotation_degrees = Vector3(90, 0, 0)
-		arpia.material_override = crear_mat(Color(0.9, 0.18, 0.45), false, true)
+		var arpia = Node3D.new()
+		var nav_en = cargar_glb("res://modelos/enemigo.glb", 1.15, 0.0)
+		if nav_en != null:
+			arpia.add_child(nav_en)
+		else:
+			var am = PrismMesh.new()
+			am.size = Vector3(3.2, 2.0, 0.8)
+			var mesh_en = MeshInstance3D.new()
+			mesh_en.mesh = am
+			mesh_en.rotation_degrees = Vector3(90, 0, 0)
+			arpia.add_child(mesh_en)
 		arpia.position = isla.position + Vector3(4, 7.8, 6)
 		arpia.set_meta("cd", randf_range(0.8, 2.0))
 		add_child(arpia)
@@ -367,7 +339,7 @@ func lanzar_bala(angulo_y):
 	bala.mesh = sm
 	bala.material_override = crear_mat(Color(1.0, 0.9, 0.15), true, false)
 	var frente = (-barco.global_transform.basis.z).rotated(Vector3.UP, angulo_y)
-	bala.position = barco.position + frente * 3.5 + Vector3(0, 0.4, 0)
+	bala.position = barco.position + frente * 3.5 + Vector3(0, 0.6, 0)
 	bala.set_meta("dir", frente)
 	add_child(bala)
 	balas.append(bala)
@@ -409,9 +381,9 @@ func _process(delta):
 
 	if sacudida in range(0, 5) and sacudida * 100.0 in range(1, 500):
 		sacudida -= delta
-		cam.position = Vector3(randf_range(-0.25, 0.25), 4.4 + randf_range(-0.25, 0.25), 10.5)
+		cam.position = Vector3(randf_range(-0.25, 0.25), 5.2 + randf_range(-0.25, 0.25), 11.5)
 	else:
-		cam.position = Vector3(0, 4.4, 10.5)
+		cam.position = Vector3(0, 5.2, 11.5)
 
 	var imp = 1.0
 	if mov_adelante or Input.is_action_pressed("ui_up"):
