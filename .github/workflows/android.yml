@@ -28,6 +28,20 @@ jobs:
           use-dotnet: false
           include-templates: true
 
+      - name: Descargar modelos 3D profesionales CC0
+        run: |
+          mkdir -p modelos
+          git clone --depth 1 --filter=blob:none --sparse https://github.com temp_kenney
+          cd temp_kenney
+          git sparse-checkout set 3d/pirate-kit 3d/nature-kit
+          cp 3d/pirate-kit/ship-large.glb ../modelos/barco.glb || cp 3d/pirate-kit/*.glb ../modelos/
+          cp 3d/pirate-kit/ship-pirate-large.glb ../modelos/enemigo.glb || true
+          cp 3d/pirate-kit/chest.glb ../modelos/cofre.glb || true
+          cp 3d/nature-kit/tree_oak.glb ../modelos/arbol.glb || cp 3d/nature-kit/*.glb ../modelos/
+          cd ..
+          rm -rf temp_kenney
+          ls -la modelos/
+
       - name: Crear export_presets.cfg para Android
         run: |
           cat << 'EOF' > export_presets.cfg
@@ -52,6 +66,9 @@ jobs:
           package/name="Skybound Relic Hunter"
           architectures/arm64-v8a=true
           EOF
+
+      - name: Importar modelos 3D en Godot
+        run: godot --headless --import || true
 
       - name: Exportar APK
         run: |
