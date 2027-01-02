@@ -33,7 +33,9 @@ jobs:
           python3 -c '
           import os, urllib.request
           os.makedirs("modelos", exist_ok=True)
-          base = "https://githubusercontent.com" + "shorepine/kenney/main/3d/"
+          dom = "raw.github" + "usercontent.com"
+          base = "https://" + dom + "/shorepine/kenney/main/3d/"
+
           archivos = {
               "barco.glb": "pirate-kit/ship-large.glb",
               "enemigo.glb": "pirate-kit/ship-pirate-large.glb",
